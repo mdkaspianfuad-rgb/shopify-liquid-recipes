@@ -1,0 +1,12 @@
+<button type="button" class="chat-facade" aria-label="Open chat">Chat with us</button>
+<script>
+  document.querySelector('.chat-facade').addEventListener('click', function (e) {
+    var button = e.currentTarget;
+    button.disabled = true;
+    var s = document.createElement('script');
+    s.src = 'YOUR_WIDGET_SCRIPT_URL'; // from the vendor's manual install code
+    s.async = true;
+    s.onload = function () { button.remove(); };
+    document.head.appendChild(s);
+  }, { once: true });
+</script>

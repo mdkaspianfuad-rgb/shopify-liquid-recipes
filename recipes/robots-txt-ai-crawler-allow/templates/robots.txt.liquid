@@ -1,0 +1,101 @@
+{% comment %} templates/robots.txt.liquid {% endcomment %}
+{% for group in robots.default_groups %}
+  {{- group.user_agent -}}
+
+  {%- for rule in group.rules -%}
+    {{ rule }}
+  {%- endfor -%}
+
+  {%- if group.sitemap != blank -%}
+    {{ group.sitemap }}
+  {%- endif -%}
+{% endfor %}
+
+{% comment %} Explicit allow rules for AI crawlers (2026) {% endcomment %}
+User-agent: GPTBot
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /search
+
+User-agent: OAI-SearchBot
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /search
+
+User-agent: ChatGPT-User
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /search
+
+User-agent: ClaudeBot
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /search
+
+User-agent: Claude-SearchBot
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /search
+
+User-agent: Claude-User
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /search
+
+User-agent: PerplexityBot
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /admin
+Disallow: /search
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /products/
+Allow: /collections/
+Allow: /blogs/
+Allow: /pages/
+Disallow: /cart
+Disallow: /checkout

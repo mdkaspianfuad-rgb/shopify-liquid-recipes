@@ -1,0 +1,6 @@
+/* assets/free-shipping-bar.css */
+.fsb { display: block; padding: 12px 16px; background: var(--fsb-bg, #faf7f2); color: var(--fsb-fg, #1a1a1a); font: 500 14px/1.4 system-ui, sans-serif; text-align: center; }
+.fsb__message { margin: 0 0 8px; }
+.fsb__track { position: relative; height: 6px; border-radius: 999px; background: rgba(0,0,0,0.08); overflow: hidden; }
+.fsb__fill { height: 100%; border-radius: inherit; background: var(--fsb-fill, #1a8754); transition: width 240ms ease-out; will-change: width; }
+@media (prefers-reduced-motion: reduce) { .fsb__fill { transition: none; } }

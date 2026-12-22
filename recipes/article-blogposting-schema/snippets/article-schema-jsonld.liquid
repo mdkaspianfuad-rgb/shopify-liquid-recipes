@@ -1,0 +1,31 @@
+{% comment %}
+  BlogPosting schema for article pages.
+  Renders JSON-LD for Google rich results.
+{% endcomment %}
+
+{% if request.page_type == 'article' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ article.title | json }},
+  "description": {{ article.excerpt_or_content | strip_html | truncate: 160 | json }},
+  "url": "{{ shop.url }}{{ article.url }}",
+  "datePublished": "{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' }}",
+  "dateModified": "{{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%z' }}",
+  "wordCount": {{ article.content | strip_html | split: ' ' | size }},
+  "inLanguage": "{{ request.locale.iso_code }}",
+  "author": { "@type": "Person", "name": {{ article.author | json }} },
+  "publisher": {
+    "@type": "Organization",
+    "name": {{ shop.name | json }},
+    "url": "{{ shop.url }}"{% if article.image %},
+    "logo": { "@type": "ImageObject", "url": "https:{{ article.image | image_url: width: 600 }}" }{% endif %}
+  },
+  "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ shop.url }}{{ article.url }}" }{% if article.image %},
+  "image": { "@type": "ImageObject", "url": "https:{{ article.image | image_url: width: 1200 }}", "width": 1200 }{% endif %}{% if article.tags.size > 0 %},
+  "keywords": {{ article.tags | join: ', ' | json }}{% endif %},
+  "articleSection": {{ blog.title | json }}
+}
+</script>
+{% endif %}

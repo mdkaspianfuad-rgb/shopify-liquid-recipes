@@ -1,0 +1,88 @@
+{% doc %}
+  @param {product} product - The product with a custom.size_chart metaobject reference
+  @example {% render 'size-chart', product: product %}
+{% enddoc %}
+{%- assign chart = product.metafields.custom.size_chart.value -%}
+{%- if chart -%}
+{%- assign sc_id = 'size-chart-' | append: product.id -%}
+<button type="button" class="size-chart-btn" aria-haspopup="dialog" aria-controls="{{ sc_id }}" data-size-chart-open="{{ sc_id }}">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18M7 7v3M12 7v5M17 7v3"/></svg>
+  Size chart
+</button>
+
+<div id="{{ sc_id }}" class="size-chart" role="dialog" aria-modal="true" aria-labelledby="{{ sc_id }}-title" hidden>
+  <div class="size-chart__overlay" data-size-chart-close></div>
+  <div class="size-chart__dialog" tabindex="-1">
+    <div class="size-chart__head">
+      <h2 id="{{ sc_id }}-title" class="size-chart__title">{{ chart.heading | default: 'Size chart' }}</h2>
+      <button type="button" class="size-chart__close" data-size-chart-close aria-label="Close size chart">&times;</button>
+    </div>
+    <div class="size-chart__body">
+      {{ chart.table }}
+      {%- if chart.notes != blank -%}<div class="size-chart__notes">{{ chart.notes }}</div>{%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var id = {{ sc_id | json }};
+  var modal = document.getElementById(id);
+  if (!modal || modal.dataset.scInit) { return; }
+  modal.dataset.scInit = '1';
+  // Move the modal to <body> so a transformed ancestor cannot clip the overlay.
+  document.body.appendChild(modal);
+  var dialog = modal.querySelector('.size-chart__dialog');
+  var last = null, inerted = [];
+  function tabbable() {
+    return modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+  }
+  function open() {
+    last = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    // Make the rest of the page inert, so screen readers cannot reach it either.
+    inerted = [];
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el !== modal && !el.hasAttribute('inert')) { el.setAttribute('inert', ''); inerted.push(el); }
+    });
+    (tabbable()[0] || dialog).focus();
+    document.addEventListener('keydown', onKey);
+  }
+  function close() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    inerted.forEach(function (el) { el.removeAttribute('inert'); });
+    inerted = [];
+    document.removeEventListener('keydown', onKey);
+    if (last && last.focus) { last.focus(); }
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') { return; }
+    var f = tabbable();
+    if (!f.length) { return; }
+    var first = f[0], lastEl = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-size-chart-open="' + id + '"]'), function (b) { b.addEventListener('click', open); });
+  Array.prototype.forEach.call(modal.querySelectorAll('[data-size-chart-close]'), function (b) { b.addEventListener('click', close); });
+})();
+</script>
+
+{%- endif -%}
+
+{% stylesheet %}
+  .size-chart-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: none; border: 0; padding: 0.35rem 0; font: inherit; color: currentColor; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .size-chart[hidden] { display: none; }
+  .size-chart { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  .size-chart__overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55); }
+  .size-chart__dialog { position: relative; background: #ffffff; color: #141414; width: min(560px, 100%); max-height: 85vh; overflow: auto; border-radius: 12px; padding: 1.25rem 1.4rem; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
+  .size-chart__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+  .size-chart__title { margin: 0; font-size: 1.15rem; }
+  .size-chart__close { background: none; border: 0; font-size: 1.7rem; line-height: 1; cursor: pointer; color: inherit; padding: 0 0.25rem; }
+  .size-chart__body table { width: 100%; border-collapse: collapse; }
+  .size-chart__body th, .size-chart__body td { border: 1px solid rgba(0, 0, 0, 0.12); padding: 0.5rem 0.65rem; text-align: left; }
+  .size-chart__notes { margin-top: 0.9rem; font-size: 0.92rem; opacity: 0.8; }
+{% endstylesheet %}

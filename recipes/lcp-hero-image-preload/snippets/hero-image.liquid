@@ -1,0 +1,18 @@
+{%- comment -%} Usage: {% render 'hero-image', image: settings.hero_image %}. Pass the same image as hero-preload. {%- endcomment -%}
+{%- if image -%}
+  {%- assign hero = image -%}
+  <img
+    src="{{ hero | image_url: width: 1200, format: 'webp' }}"
+    srcset="
+      {{ hero | image_url: width: 480, format: 'webp' }} 480w,
+      {{ hero | image_url: width: 800, format: 'webp' }} 800w,
+      {{ hero | image_url: width: 1200, format: 'webp' }} 1200w,
+      {{ hero | image_url: width: 1800, format: 'webp' }} 1800w
+    "
+    sizes="(max-width: 768px) 100vw, 1200px"
+    width="1200"
+    height="800"
+    alt="{{ hero.alt | escape }}"
+    fetchpriority="high"
+    decoding="async">
+{%- endif -%}

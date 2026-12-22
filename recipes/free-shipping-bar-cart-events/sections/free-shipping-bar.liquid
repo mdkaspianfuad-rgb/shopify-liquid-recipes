@@ -1,0 +1,56 @@
+{% comment %}
+  Free shipping progress bar: server-rendered first state, live updates from the theme cart event.
+{% endcomment %}
+
+{{ 'free-shipping-bar.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'free-shipping-bar.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign threshold_cents = section.settings.free_shipping_threshold | times: 100
+  assign cart_total = cart.total_price
+  assign remaining_cents = threshold_cents | minus: cart_total
+  if remaining_cents < 0
+    assign remaining_cents = 0
+  endif
+  assign remaining_money = remaining_cents | money
+  assign progress_percent = 0
+  if threshold_cents > 0
+    assign progress_percent = cart_total | times: 100 | divided_by: threshold_cents
+  endif
+  if progress_percent > 100
+    assign progress_percent = 100
+  endif
+  assign qualified = false
+  if cart_total >= threshold_cents
+    assign qualified = true
+  endif
+-%}
+
+<aside
+  class="fsb"
+  role="status"
+  aria-live="polite"
+  data-free-shipping-bar
+  data-threshold-cents="{{ threshold_cents }}"
+  data-currency="{{ cart.currency.iso_code }}">
+  <p class="fsb__message" data-fsb-message>
+    {%- if qualified -%}
+      {{ 'sections.free_shipping_bar.qualified' | t }}
+    {%- else -%}
+      {{ 'sections.free_shipping_bar.remaining_html' | t: amount: remaining_money }}
+    {%- endif -%}
+  </p>
+  <div class="fsb__track" aria-hidden="true">
+    <div class="fsb__fill" data-fsb-fill style="width: {{ progress_percent }}%"></div>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Free shipping bar",
+  "settings": [
+    { "type": "number", "id": "free_shipping_threshold", "label": "Free shipping threshold", "default": 75, "info": "In the store's base currency." }
+  ],
+  "presets": [{ "name": "Free shipping bar" }]
+}
+{% endschema %}

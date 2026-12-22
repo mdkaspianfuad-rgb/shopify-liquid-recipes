@@ -1,0 +1,16 @@
+{% comment %}
+  Brand directory backed by a "brand" metaobject, so the list does not change with product publish state.
+  Fields: name (text), logo (file_reference, image), collection (collection_reference).
+{% endcomment %}
+<ul class="brand-directory">
+  {% for brand in metaobjects.brand.values %}
+    <li>
+      <a href="{{ brand.collection.value.url }}">
+        {% if brand.logo != blank %}
+          {{ brand.logo.value | image_url: width: 160 | image_tag: alt: brand.name.value, loading: 'lazy' }}
+        {% endif %}
+        <span>{{ brand.name }}</span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>

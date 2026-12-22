@@ -1,0 +1,8 @@
+{
+  "sections": {
+    "free_shipping_bar": {
+      "qualified": "You qualify for free shipping.",
+      "remaining_html": "Spend {{ amount }} more for free shipping."
+    }
+  }
+}

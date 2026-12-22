@@ -1,0 +1,13 @@
+{% comment %} Set processing and ship to your fulfillment days. {% endcomment %}
+{% assign processing = 2 %}
+{% assign ship = 3 %}
+{% assign total_days = processing | plus: ship %}
+{% assign offset_seconds = total_days | times: 86400 %}
+{% assign arrives = 'now' | date: '%s' | plus: offset_seconds | date: '%B %e' %}
+
+<p class="shipping-estimate">
+  <strong>Estimated delivery:</strong> {{ arrives }}
+  {% if cart.total_price >= 7500 %}
+    | <span style="color:#16a34a;font-weight:600">FREE shipping</span>
+  {% endif %}
+</p>

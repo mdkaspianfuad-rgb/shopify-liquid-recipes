@@ -1,0 +1,10 @@
+{%- comment -%} Render in the head of layout/theme.liquid. Inline above-fold rules, load the full sheet without render block. {%- endcomment -%}
+<style>
+  {%- render 'critical-css' -%}
+</style>
+
+<link rel="preload" href="{{ 'theme.css' | asset_url }}" as="style"
+      onload="this.onload=null;this.rel='stylesheet'">
+<noscript>
+  <link rel="stylesheet" href="{{ 'theme.css' | asset_url }}">
+</noscript>

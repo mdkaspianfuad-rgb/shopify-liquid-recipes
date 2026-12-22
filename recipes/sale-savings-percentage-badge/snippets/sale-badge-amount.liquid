@@ -1,0 +1,13 @@
+{% doc %}
+  @param {product} product - The product on the card
+  @example {% render 'sale-badge-amount', product: card_product %}
+{% enddoc %}
+{%- if product.compare_at_price > product.price -%}
+  {%- assign savings = product.compare_at_price | minus: product.price -%}
+  {%- assign savings_pct = savings | times: 100 | divided_by: product.compare_at_price -%}
+  {%- if savings_pct >= 10 -%}
+    <span class="badge badge--bottom-left price__badge-sale">
+      -{{ savings_pct }}% (Save {{ savings | money }})
+    </span>
+  {%- endif -%}
+{%- endif -%}
