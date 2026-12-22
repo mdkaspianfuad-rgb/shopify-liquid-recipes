@@ -1,0 +1,21 @@
+{% comment %} snippets/product-tabs.liquid {% endcomment %}
+<div class="product-tabs">
+  <div role="tablist">
+    <button class="is-active" data-tab="description" aria-selected="true">Description</button>
+    <button data-tab="shipping" aria-selected="false">Shipping</button>
+  </div>
+  <div class="panel is-active" data-panel="description">{{ product.description }}</div>
+  <div class="panel" data-panel="shipping">
+    <p>Free shipping over {{ 7500 | money }}. Delivery 3 to 5 business days.</p>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.product-tabs button').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = this.dataset.tab, root = this.closest('.product-tabs');
+    root.querySelectorAll('button,.panel').forEach(function(x){x.classList.remove('is-active');});
+    this.classList.add('is-active');
+    root.querySelector('[data-panel="'+t+'"]').classList.add('is-active');
+  });
+});
+</script>

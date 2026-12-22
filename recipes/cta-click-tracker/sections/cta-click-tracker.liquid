@@ -1,0 +1,55 @@
+<div id="kf-cta-{{ section.id }}" class="kf-cta">
+  <a class="kf-cta__button" href="{{ section.settings.cta_url }}">{{ section.settings.heading | escape }}</a>
+</div>
+
+<script type="application/json" id="kf-cta-data-{{ section.id }}">
+{
+  "heading": {{ section.settings.heading | json }},
+  "ctaUrl": {{ section.settings.cta_url | json }},
+  "trackingId": {{ section.settings.tracking_id | json }}
+}
+</script>
+
+<script>
+  (function() {
+    var id = '{{ section.id }}', teardown = null;
+    function readData() {
+      var n = document.getElementById('kf-cta-data-' + id);
+      try { return n ? JSON.parse(n.textContent) : null; } catch(e) { return null; }
+    }
+    function init() {
+      var root = document.getElementById('kf-cta-' + id);
+      var data = readData(); if (!root || !data) return;
+      var btn = root.querySelector('.kf-cta__button'); if (!btn) return;
+      var h = function() {
+        (window.dataLayer = window.dataLayer || []).push({
+          event: 'kf_cta_click', tracking_id: data.trackingId, section_id: id
+        });
+      };
+      btn.addEventListener('click', h);
+      teardown = function() { btn.removeEventListener('click', h); };
+    }
+    function destroy() { if (teardown) { teardown(); teardown = null; } }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else { init(); }
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.detail.sectionId === id) { destroy(); init(); }
+    });
+    document.addEventListener('shopify:section:unload', function(e) {
+      if (e.detail.sectionId === id) destroy();
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "CTA click tracker",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Button text", "default": "Shop now" },
+    { "type": "url", "id": "cta_url", "label": "Button link", "default": "/collections/all" },
+    { "type": "text", "id": "tracking_id", "label": "Tracking ID", "default": "hero-cta" }
+  ],
+  "presets": [{ "name": "CTA click tracker" }]
+}
+{% endschema %}

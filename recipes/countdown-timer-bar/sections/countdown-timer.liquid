@@ -1,0 +1,64 @@
+<div class="countdown-bar" id="CountdownBar-{{ section.id }}"
+  data-countdown-end="{{ section.settings.end_date | escape }}"
+  style="background: {{ section.settings.bg }}; color: {{ section.settings.text }};">
+  <span class="countdown-bar__label">{{ section.settings.heading | escape }}</span>
+  <span class="countdown-bar__units" role="timer">
+    <span class="countdown-bar__unit"><span data-cd-d>0</span><small>d</small></span>
+    <span class="countdown-bar__unit"><span data-cd-h>0</span><small>h</small></span>
+    <span class="countdown-bar__unit"><span data-cd-m>0</span><small>m</small></span>
+    <span class="countdown-bar__unit"><span data-cd-s>0</span><small>s</small></span>
+  </span>
+</div>
+
+<style>
+  .countdown-bar {
+    height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.75rem; font-size: 0.95rem; padding: 0 1rem;
+  }
+  .countdown-bar__label { font-weight: 600; }
+  .countdown-bar__units { display: inline-flex; gap: 0.45rem; }
+  .countdown-bar__unit {
+    display: inline-flex; align-items: baseline; gap: 0.15rem;
+    background: rgba(255, 255, 255, 0.12); border-radius: 6px;
+    padding: 0.25rem 0.5rem; font-variant-numeric: tabular-nums; font-weight: 700;
+  }
+  .countdown-bar__unit small { font-weight: 400; opacity: 0.75; font-size: 0.7em; }
+  .countdown-bar[data-expired] { display: none; }
+</style>
+
+<script>
+  (function () {
+    var bar = document.getElementById('CountdownBar-{{ section.id }}');
+    if (!bar || bar.dataset.cdInit) return;
+    bar.dataset.cdInit = '1';
+    var end = new Date(bar.dataset.countdownEnd).getTime();
+    if (isNaN(end)) return;
+    function q(s) { return bar.querySelector(s); }
+    var f = { d: q('[data-cd-d]'), h: q('[data-cd-h]'), m: q('[data-cd-m]'), s: q('[data-cd-s]') };
+    function tick() {
+      var left = end - Date.now();
+      if (left <= 0) { bar.setAttribute('data-expired', ''); clearInterval(t); return; }
+      f.d.textContent = Math.floor(left / 864e5);
+      f.h.textContent = String(Math.floor(left / 36e5) % 24).padStart(2, '0');
+      f.m.textContent = String(Math.floor(left / 6e4) % 60).padStart(2, '0');
+      f.s.textContent = String(Math.floor(left / 1e3) % 60).padStart(2, '0');
+    }
+    tick();
+    var t = setInterval(tick, 1000);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Countdown timer",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Label", "default": "Sale ends in" },
+    { "type": "text", "id": "end_date", "label": "End date (ISO)",
+      "info": "Example: 2026-07-05T23:59:00. Add a UTC offset like -05:00 to pin the store timezone." },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#111827" },
+    { "type": "color", "id": "text", "label": "Text", "default": "#ffffff" }
+  ],
+  "presets": [{ "name": "Countdown timer" }]
+}
+{% endschema %}

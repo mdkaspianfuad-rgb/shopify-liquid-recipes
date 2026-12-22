@@ -1,0 +1,7 @@
+{%- if product.metafields.reviews.rating != blank -%}
+  {%- assign rating = product.metafields.reviews.rating.value -%}
+  {%- assign count = product.metafields.reviews.count.value | default: 0 -%}
+  <div class="star-rating" aria-label="Rated {{ rating }} out of 5 ({{ count }} reviews)">
+    {{ rating | round: 1 }} stars ({{ count }})
+  </div>
+{%- endif -%}

@@ -1,0 +1,96 @@
+<style>
+  .sticky-atc { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; z-index: 999; transform: translateY(100%); transition: transform 0.3s ease; }
+  .sticky-atc--visible { transform: translateY(0); }
+  .sticky-atc__info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+  .sticky-atc__image { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+  .sticky-atc__details { min-width: 0; }
+  .sticky-atc__title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sticky-atc__price { font-size: 14px; color: #666; }
+  .sticky-atc__button { padding: 12px 32px; background: #111; color: #fff; border: none; font-size: 16px; font-weight: 600; cursor: pointer; border-radius: 4px; flex-shrink: 0; white-space: nowrap; }
+  .sticky-atc__button:hover { opacity: 0.9; }
+  @media (min-width: 769px) {
+    .sticky-atc { padding: 12px 40px; }
+  }
+</style>
+
+{% if product != blank %}
+  <div class="sticky-atc" id="sticky-atc-{{ section.id }}">
+    <div class="sticky-atc__info">
+      {% if product.featured_image %}
+        <img class="sticky-atc__image"
+             src="{{ product.featured_image | image_url: width: 96 }}"
+             alt="{{ product.title }}"
+             width="48" height="48">
+      {% endif %}
+      <div class="sticky-atc__details">
+        <div class="sticky-atc__title">{{ product.title }}</div>
+        <div class="sticky-atc__price" id="sticky-atc-price-{{ section.id }}">{{ product.selected_or_first_available_variant.price | money }}</div>
+      </div>
+    </div>
+    <button class="sticky-atc__button" id="sticky-atc-btn-{{ section.id }}">
+      {{ section.settings.button_text | default: 'Add to Cart' }}
+    </button>
+  </div>
+
+  <script type="application/json" id="sticky-atc-prices-{{ section.id }}">
+    { {%- for variant in product.variants -%}"{{ variant.id }}": {{ variant.price | money | json }}{% unless forloop.last %},{% endunless %}{%- endfor -%} }
+  </script>
+
+  <script>
+    (function() {
+      var bar = document.getElementById('sticky-atc-{{ section.id }}');
+      var btn = document.getElementById('sticky-atc-btn-{{ section.id }}');
+      var priceEl = document.getElementById('sticky-atc-price-{{ section.id }}');
+      var prices = JSON.parse(document.getElementById('sticky-atc-prices-{{ section.id }}').textContent);
+      if (!bar) return;
+
+      document.addEventListener('change', function() {
+        var idInput = document.querySelector('form[action*="/cart/add"] [name="id"]');
+        if (idInput && prices[idInput.value]) priceEl.innerHTML = prices[idInput.value];
+      });
+
+      var mainBtn = document.querySelector('form[action="/cart/add"] [type="submit"], .product-form__submit, button[name="add"]');
+
+      function checkVisibility() {
+        if (!mainBtn) {
+          bar.classList.add('sticky-atc--visible');
+          return;
+        }
+        var rect = mainBtn.getBoundingClientRect();
+        var isVisible = rect.top < window.innerHeight && rect.bottom > 0;
+        bar.classList.toggle('sticky-atc--visible', !isVisible);
+      }
+
+      window.addEventListener('scroll', checkVisibility, { passive: true });
+      checkVisibility();
+
+      btn.addEventListener('click', function() {
+        if (mainBtn) {
+          mainBtn.click();
+        } else {
+          var variantId = {{ product.selected_or_first_available_variant.id }};
+          fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: [{ id: variantId, quantity: 1 }] })
+          }).then(function() {
+            window.location.href = '/cart';
+          });
+        }
+      });
+    })();
+  </script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Sticky Add to Cart",
+  "settings": [
+    { "type": "text", "id": "button_text", "label": "Button text", "default": "Add to Cart" }
+  ],
+  "enabled_on": { "templates": ["product"] },
+  "presets": [
+    { "name": "Sticky Add to Cart" }
+  ]
+}
+{% endschema %}

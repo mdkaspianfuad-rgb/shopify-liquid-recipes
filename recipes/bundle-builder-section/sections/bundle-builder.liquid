@@ -1,0 +1,91 @@
+<script src="{{ 'bundle-builder.js' | asset_url }}" defer></script>
+
+{% style %}
+  .bundle-builder__bar {
+    height: 8px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bundle-builder__fill {
+    height: 100%;
+    background: currentColor;
+    transition: width 0.2s ease;
+  }
+{% endstyle %}
+
+<div class="bundle-builder" data-section-id="{{ section.id }}" data-currency="{{ cart.currency.iso_code }}">
+  <h2>{{ section.settings.heading }}</h2>
+  <div class="bundle-builder__tiers">
+    {%- for block in section.blocks -%}
+      <div class="bundle-builder__tier"
+        data-tier-qty="{{ block.settings.min_qty }}"
+        data-tier-discount="{{ block.settings.discount_pct }}"
+        {{ block.shopify_attributes }}>
+        Buy {{ block.settings.min_qty }}+ save {{ block.settings.discount_pct }}%
+      </div>
+    {%- endfor -%}
+  </div>
+  <div id="bundle-progress" class="bundle-builder__progress"></div>
+  <div id="bundle-products">
+    {%- for product in section.settings.collection.products limit: 12 -%}
+      {% render 'bundle-product-card', product: product %}
+    {%- endfor -%}
+  </div>
+  <div id="bundle-summary"></div>
+  <button type="button" class="bundle-builder__add" disabled>{{ section.settings.button_label }}</button>
+</div>
+
+{% schema %}
+{
+  "name": "Bundle builder",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build your bundle"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Bundle collection"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Add bundle to cart"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Discount tier",
+      "settings": [
+        {
+          "type": "number",
+          "id": "min_qty",
+          "label": "Minimum quantity",
+          "default": 2
+        },
+        {
+          "type": "number",
+          "id": "discount_pct",
+          "label": "Discount (%)",
+          "default": 10
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bundle builder",
+      "blocks": [
+        { "type": "tier", "settings": { "min_qty": 2, "discount_pct": 10 } },
+        { "type": "tier", "settings": { "min_qty": 3, "discount_pct": 15 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

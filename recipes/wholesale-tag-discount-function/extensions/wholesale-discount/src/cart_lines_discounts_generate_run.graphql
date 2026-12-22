@@ -1,0 +1,18 @@
+query CartInput {
+  cart {
+    buyerIdentity {
+      customer {
+        hasAnyTag(tags: ["wholesale"])
+      }
+    }
+    lines {
+      id
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          id
+        }
+      }
+    }
+  }
+}

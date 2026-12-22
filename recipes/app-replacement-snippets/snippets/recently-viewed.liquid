@@ -1,0 +1,23 @@
+{% comment %} snippets/recently-viewed.liquid {% endcomment %}
+<div id="recently-viewed" style="display:none;">
+  <h3>Recently Viewed</h3>
+  <div id="rv-grid"></div>
+</div>
+<script>
+(function(){
+  var KEY = 'recently_viewed', current = '{{ product.handle }}';
+  var items = JSON.parse(localStorage.getItem(KEY) || '[]')
+    .filter(function(h){ return h !== current; });
+  if(current){ items.unshift(current); items = items.slice(0, 6);
+    localStorage.setItem(KEY, JSON.stringify(items)); }
+  var handles = items.filter(function(h){ return h !== current; }).slice(0, 4);
+  var grid = document.getElementById('rv-grid');
+  handles.forEach(function(h){
+    fetch('/products/' + h + '.js').then(function(r){return r.json();}).then(function(p){
+      grid.insertAdjacentHTML('beforeend',
+        '<a href="/products/'+p.handle+'"><img src="'+p.featured_image+'&width=300" loading="lazy" width="150" height="150" alt="'+p.title+'"><br>'+p.title+'</a>');
+      document.getElementById('recently-viewed').style.display = '';
+    });
+  });
+})();
+</script>

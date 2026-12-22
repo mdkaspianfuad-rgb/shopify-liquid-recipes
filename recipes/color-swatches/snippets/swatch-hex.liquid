@@ -1,0 +1,9 @@
+{%- comment -%} Name to hex fallback for when no native swatch is set: {% render 'swatch-hex', name: value %} {%- endcomment -%}
+{%- assign map = "black:#111111,white:#f6f6f6,navy:#1f2a44,forest green:#2e5e3a,sand:#d9c7a3,charcoal:#36393f" | split: "," -%}
+{%- assign hex = "#cccccc" -%}
+{%- assign key = name | downcase -%}
+{%- for pair in map -%}
+  {%- assign kv = pair | split: ":" -%}
+  {%- if kv[0] == key -%}{%- assign hex = kv[1] -%}{%- endif -%}
+{%- endfor -%}
+{{- hex -}}

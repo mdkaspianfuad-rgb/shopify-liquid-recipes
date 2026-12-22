@@ -1,0 +1,16 @@
+{% comment %} Reads a JSON metafield custom.size_chart with "headers" and "rows" arrays. {% endcomment %}
+{%- if product.metafields.custom.size_chart != blank -%}
+  {%- assign chart = product.metafields.custom.size_chart.value -%}
+  <button onclick="document.getElementById('size-chart-modal').showModal()">Size Guide</button>
+  <dialog id="size-chart-modal">
+    <button onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+    <table>
+      <thead><tr>{%- for h in chart.headers -%}<th>{{ h }}</th>{%- endfor -%}</tr></thead>
+      <tbody>
+        {%- for row in chart.rows -%}
+          <tr>{%- for cell in row -%}<td>{{ cell }}</td>{%- endfor -%}</tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </dialog>
+{%- endif -%}

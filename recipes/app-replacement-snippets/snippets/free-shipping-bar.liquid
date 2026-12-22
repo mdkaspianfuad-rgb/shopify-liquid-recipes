@@ -1,0 +1,13 @@
+{% comment %} Threshold is in cents (7500 = 75.00 in the store currency). {% endcomment %}
+{%- assign threshold = 7500 -%}
+{%- assign remaining = threshold | minus: cart.total_price -%}
+{%- assign progress = cart.total_price | times: 100 | divided_by: threshold -%}
+{%- if progress > 100 -%}{%- assign progress = 100 -%}{%- endif -%}
+<div class="shipping-progress">
+  <div class="bar"><div class="fill" style="width:{{ progress }}%"></div></div>
+  {%- if remaining > 0 -%}
+    <p>Add <strong>{{ remaining | money }}</strong> for free shipping</p>
+  {%- else -%}
+    <p>You qualify for free shipping</p>
+  {%- endif -%}
+</div>

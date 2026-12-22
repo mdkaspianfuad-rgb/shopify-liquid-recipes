@@ -1,0 +1,17 @@
+{% comment %} Pass the article HTML: render 'table-of-contents', content: article.content {% endcomment %}
+{%- assign headings = content | split: '<h2' -%}
+{%- if headings.size > 2 -%}
+<nav class="toc"><p class="toc__title">Contents</p><ol>
+  {%- for block in headings -%}
+    {%- if forloop.first -%}{%- continue -%}{%- endif -%}
+    {%- assign text = block | split: '</h2>' | first | split: '>' | last | strip_html | strip -%}
+    {%- assign id_parts = block | split: 'id="' -%}
+    {%- if id_parts.size > 1 -%}
+      {%- assign id = id_parts[1] | split: '"' | first -%}
+    {%- else -%}
+      {%- assign id = text | handleize -%}
+    {%- endif -%}
+    {%- if text != blank -%}<li><a href="#{{ id }}">{{ text }}</a></li>{%- endif -%}
+  {%- endfor -%}
+</ol></nav>
+{%- endif -%}

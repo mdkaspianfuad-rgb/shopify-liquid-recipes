@@ -1,0 +1,12 @@
+{%- comment -%} Color chips for a product card. Render it from your product-card snippet. {%- endcomment -%}
+{%- assign color_opt = product.options_with_values | where: 'name', 'Color' | first -%}
+{%- if color_opt and color_opt.values.size > 1 -%}
+  <div class="card-swatches" role="img"
+       aria-label="{{ color_opt.values.size }} colors: {{ color_opt.values | join: ', ' | escape }}">
+    {%- for value in color_opt.values limit: 6 -%}
+      <span class="card-swatch" aria-hidden="true"
+            style="background:{% if value.swatch.color %}{{ value.swatch.color }}{% elsif value.swatch.image %}url({{ value.swatch.image | image_url: width: 32 }}) center/cover{% else %}#ccc{% endif %};"></span>
+    {%- endfor -%}
+    {%- if color_opt.values.size > 6 -%}<span class="card-swatch-more">+{{ color_opt.values.size | minus: 6 }}</span>{%- endif -%}
+  </div>
+{%- endif -%}

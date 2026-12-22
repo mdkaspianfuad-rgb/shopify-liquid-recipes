@@ -1,0 +1,18 @@
+{%- comment -%} Liquid caps product.variants at 250, so JS loads the full list from /products/handle.js. {%- endcomment -%}
+<form action="{{ routes.cart_add_url }}" method="post">
+  <select name="id" data-variant-select>
+    {%- for v in product.variants -%}
+      <option value="{{ v.id }}" {%- if v.available == false %} disabled{%- endif -%}>
+        {{ v.title }} - {{ v.price | money }}
+      </option>
+    {%- endfor -%}
+  </select>
+  <button type="submit">Add to cart</button>
+</form>
+
+<script>
+  window.__productHandle = {{ product.handle | json }};
+  window.__expectedVariants = {{ product.variants_count }};
+  window.__renderedVariants = {{ product.variants.size }};
+</script>
+<script src="{{ 'variant-hydrate.js' | asset_url }}" defer></script>

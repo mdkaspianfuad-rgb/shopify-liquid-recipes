@@ -1,0 +1,17 @@
+query RunInput {
+  cart {
+    cost {
+      subtotalAmount {
+        amount
+      }
+    }
+    lines {
+      id
+      discountAllocations {
+        discountedAmount {
+          amount
+        }
+      }
+    }
+  }
+}

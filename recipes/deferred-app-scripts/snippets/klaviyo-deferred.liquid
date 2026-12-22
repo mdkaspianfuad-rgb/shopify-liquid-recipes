@@ -1,0 +1,16 @@
+{%- comment -%} Load Klaviyo onsite after the window load event, in idle time. {%- endcomment -%}
+<script>
+  if (document.readyState === 'complete') {
+    loadKlaviyo();
+  } else {
+    window.addEventListener('load', loadKlaviyo);
+  }
+  function loadKlaviyo() {
+    requestIdleCallback(function () {
+      var s = document.createElement('script');
+      s.src = 'https://static.klaviyo.com/onsite/js/klaviyo.js?company_id={{ settings.klaviyo_id }}';
+      s.async = true;
+      document.head.appendChild(s);
+    }, { timeout: 2000 });
+  }
+</script>

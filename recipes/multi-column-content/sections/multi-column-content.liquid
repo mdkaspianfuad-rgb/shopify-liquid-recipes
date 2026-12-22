@@ -1,0 +1,79 @@
+<style>
+  .multi-col { padding: 40px 20px; max-width: 1200px; margin: 0 auto; }
+  .multi-col__heading { text-align: center; font-size: 28px; margin-bottom: 32px; }
+  .multi-col__grid { display: grid; grid-template-columns: repeat({{ section.settings.columns }}, 1fr); gap: 32px; }
+  .multi-col__image { width: 100%; height: auto; border-radius: 8px; margin-bottom: 16px; }
+  .multi-col__title { font-size: 20px; font-weight: 600; margin-bottom: 8px; color: #111; }
+  .multi-col__text { font-size: 15px; line-height: 1.6; color: #444; margin-bottom: 16px; }
+  .multi-col__cta { display: inline-block; padding: 10px 24px; background: #111; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 4px; }
+  .multi-col__cta:hover { opacity: 0.85; }
+  @media (max-width: 768px) {
+    .multi-col__grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<section class="multi-col">
+  {% if section.settings.heading != blank %}
+    <h2 class="multi-col__heading">{{ section.settings.heading }}</h2>
+  {% endif %}
+
+  <div class="multi-col__grid">
+    {% for block in section.blocks %}
+      <div class="multi-col__item" {{ block.shopify_attributes }}>
+        {% if block.settings.image != blank %}
+          {{ block.settings.image | image_url: width: 800 | image_tag: class: 'multi-col__image', alt: block.settings.title, loading: 'lazy' }}
+        {% endif %}
+        {% if block.settings.title != blank %}
+          <h3 class="multi-col__title">{{ block.settings.title }}</h3>
+        {% endif %}
+        {% if block.settings.text != blank %}
+          <div class="multi-col__text">{{ block.settings.text }}</div>
+        {% endif %}
+        {% if block.settings.cta_text != blank and block.settings.cta_url != blank %}
+          <a class="multi-col__cta" href="{{ block.settings.cta_url }}">{{ block.settings.cta_text }}</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Multi-Column Content",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Section heading" },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "richtext", "id": "text", "label": "Content" },
+        { "type": "text", "id": "cta_text", "label": "Button text" },
+        { "type": "url", "id": "cta_url", "label": "Button link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Multi-Column Content",
+      "blocks": [
+        { "type": "column", "settings": { "title": "Column One" } },
+        { "type": "column", "settings": { "title": "Column Two" } },
+        { "type": "column", "settings": { "title": "Column Three" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

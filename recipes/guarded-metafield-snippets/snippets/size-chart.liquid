@@ -1,0 +1,10 @@
+{%- if product.metafields.custom.size_chart != blank -%}
+  {%- assign chart = product.metafields.custom.size_chart.value -%}
+  <table class="size-chart">
+    <tbody>
+      {%- for row in chart -%}
+        <tr><td>{{ row.size }}</td><td>{{ row.bust }}</td></tr>
+      {%- endfor -%}
+    </tbody>
+  </table>
+{%- endif -%}

@@ -1,0 +1,12 @@
+{% comment %} Pass the variant: render 'stock-indicator', variant: product.selected_or_first_available_variant {% endcomment %}
+{%- if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' -%}
+  {%- if variant.inventory_quantity <= 0 -%}
+    <p class="stock stock--out">Sold out</p>
+  {%- elsif variant.inventory_quantity <= 5 -%}
+    <p class="stock stock--low">Only {{ variant.inventory_quantity }} left</p>
+  {%- elsif variant.inventory_quantity <= 20 -%}
+    <p class="stock stock--ok">In stock, ships within 24 hours</p>
+  {%- else -%}
+    <p class="stock stock--ok">In stock</p>
+  {%- endif -%}
+{%- endif -%}

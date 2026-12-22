@@ -1,0 +1,9 @@
+query RunInput {
+  cart {
+    cost { subtotalAmount { amount } }
+    deliveryGroups { deliveryOptions { handle title } }
+  }
+  shop {
+    metafield(namespace: "shipping", key: "free_threshold") { value }
+  }
+}

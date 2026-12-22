@@ -1,0 +1,89 @@
+<style>
+  .feature-grid { padding: 40px 20px; max-width: 1200px; margin: 0 auto; }
+  .feature-grid__heading { text-align: center; font-size: 28px; margin-bottom: 32px; }
+  .feature-grid__items { display: grid; grid-template-columns: repeat({{ section.settings.columns }}, 1fr); gap: 24px; }
+  .feature-grid__item { text-align: center; padding: 24px 16px; }
+  .feature-grid__icon { font-size: 40px; margin-bottom: 12px; line-height: 1; }
+  .feature-grid__icon img { width: 48px; height: 48px; object-fit: contain; }
+  .feature-grid__title { font-size: 18px; font-weight: 600; margin-bottom: 8px; color: #111; }
+  .feature-grid__text { font-size: 14px; line-height: 1.5; color: #555; }
+  @media (max-width: 768px) {
+    .feature-grid__items { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .feature-grid__items { grid-template-columns: 1fr; }
+  }
+</style>
+
+<section class="feature-grid">
+  {% if section.settings.heading != blank %}
+    <h2 class="feature-grid__heading">{{ section.settings.heading }}</h2>
+  {% endif %}
+
+  <div class="feature-grid__items">
+    {% for block in section.blocks %}
+      <div class="feature-grid__item" {{ block.shopify_attributes }}>
+        <div class="feature-grid__icon">
+          {% if block.settings.icon_image != blank %}
+            <img src="{{ block.settings.icon_image | image_url: width: 96 }}"
+                 alt="{{ block.settings.title }}"
+                 width="48" height="48"
+                 loading="lazy">
+          {% else %}
+            {{ block.settings.icon_emoji }}
+          {% endif %}
+        </div>
+        <h3 class="feature-grid__title">{{ block.settings.title }}</h3>
+        {% if block.settings.text != blank %}
+          <p class="feature-grid__text">{{ block.settings.text }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Feature Grid",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why Choose Us"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "text", "id": "icon_emoji", "label": "Icon (emoji)", "default": "✨" },
+        { "type": "image_picker", "id": "icon_image", "label": "Icon (image, overrides emoji)" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Feature Title" },
+        { "type": "textarea", "id": "text", "label": "Description" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature Grid",
+      "blocks": [
+        { "type": "feature", "settings": { "title": "Free Shipping", "text": "On all qualifying orders" } },
+        { "type": "feature", "settings": { "title": "30-Day Returns", "text": "No questions asked" } },
+        { "type": "feature", "settings": { "title": "Secure Checkout", "text": "SSL encrypted payments" } },
+        { "type": "feature", "settings": { "title": "24/7 Support", "text": "Chat with us anytime" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

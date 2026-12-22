@@ -1,0 +1,8 @@
+{%- comment -%} Logs a console warning when a product has more variants than Liquid can see. {%- endcomment -%}
+{%- if product.variants.size != product.variants_count -%}
+  <script>
+    console.warn(
+      "[variant-cap] product {{ product.id }} has {{ product.variants_count }} variants but Liquid sees {{ product.variants.size }}. Cap hit."
+    );
+  </script>
+{%- endif -%}

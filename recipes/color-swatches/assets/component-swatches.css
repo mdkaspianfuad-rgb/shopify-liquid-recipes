@@ -1,0 +1,7 @@
+.swatch { position: relative; display: inline-flex; cursor: pointer; }
+.swatch__input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.swatch__chip { position: relative; width: 32px; height: 32px; border-radius: 50%; border: 2px solid #ddd; }
+.swatch__input:checked + .swatch__chip { border-color: #111; } /* selected: a border, not color alone */
+.swatch__input:focus-visible + .swatch__chip { outline: 2px solid #1a73e8; outline-offset: 2px; } /* WCAG 2.4.7 */
+.swatch--soldout .swatch__chip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent 46%, #999 46% 54%, transparent 54%); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

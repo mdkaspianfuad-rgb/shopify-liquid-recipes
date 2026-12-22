@@ -1,0 +1,8 @@
+{%- comment -%} Render inside the cart drawer or cart page to show the kit saving. {%- endcomment -%}
+{%- if cart.cart_level_discount_applications.size > 0 -%}
+  {%- for application in cart.cart_level_discount_applications -%}
+    <div class="cart-discount">
+      {{ application.title }}: -{{ application.total_allocated_amount | money }}
+    </div>
+  {%- endfor -%}
+{%- endif -%}

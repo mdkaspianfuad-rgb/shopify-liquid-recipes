@@ -1,0 +1,12 @@
+api_version = "2026-04"
+name = "BOGO Discount"
+type = "product_discounts"
+handle = "bogo-discount"
+
+[build]
+command = "npm run build"
+path = "dist/function.wasm"
+
+[ui.paths]
+create = "/discounts/new"
+details = "/discounts/:id"

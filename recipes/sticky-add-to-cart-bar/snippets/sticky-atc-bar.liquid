@@ -1,0 +1,16 @@
+{%- comment -%} Render from sections/main-product.liquid and pass the product object. {%- endcomment -%}
+{{ 'sticky-atc.css' | asset_url | stylesheet_tag }}
+<div class="sticky-atc-bar" id="sticky-atc-bar" aria-hidden="true">
+  <div class="sticky-atc-inner">
+    <div class="sticky-atc-info">
+      <span class="sticky-atc-title">{{ product.title | truncate: 30 }}</span>
+      <span class="sticky-atc-price" id="sticky-atc-price">
+        {{ product.selected_or_first_available_variant.price | money }}
+      </span>
+    </div>
+    <button type="button" class="sticky-atc-button" id="sticky-atc-button" aria-label="Add to cart">
+      Add to Cart
+    </button>
+  </div>
+</div>
+<script src="{{ 'sticky-atc.js' | asset_url }}" defer></script>

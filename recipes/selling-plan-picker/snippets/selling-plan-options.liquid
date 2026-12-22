@@ -1,0 +1,12 @@
+{%- comment -%} Server-rendered selling plan picker, so the subscription app widget does not block first paint. {%- endcomment -%}
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- if current_variant.selling_plan_allocations.size > 0 -%}
+  <fieldset class="subscription-options">
+    {%- for allocation in current_variant.selling_plan_allocations -%}
+      <label>
+        <input type="radio" name="selling_plan" value="{{ allocation.selling_plan.id }}">
+        {{ allocation.selling_plan.name }} - {{ allocation.price | money }}
+      </label>
+    {%- endfor -%}
+  </fieldset>
+{%- endif -%}

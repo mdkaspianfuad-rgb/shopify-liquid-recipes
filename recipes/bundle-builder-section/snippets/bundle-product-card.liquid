@@ -1,0 +1,14 @@
+{%- assign variant = product.selected_or_first_available_variant -%}
+<div class="bundle-card"
+  data-product-id="{{ product.id }}"
+  data-variant-id="{{ variant.id }}"
+  data-price="{{ variant.price }}">
+  {%- if product.featured_image -%}
+    {{ product.featured_image | image_url: width: 240 | image_tag: alt: product.title, loading: 'lazy' }}
+  {%- endif -%}
+  <h3>{{ product.title }}</h3>
+  <p>{{ variant.price | money }}</p>
+  <input type="number" class="bundle-card__qty-input"
+    value="0" min="0" max="10" data-product-id="{{ product.id }}"
+    aria-label="Quantity of {{ product.title | escape }}">
+</div>

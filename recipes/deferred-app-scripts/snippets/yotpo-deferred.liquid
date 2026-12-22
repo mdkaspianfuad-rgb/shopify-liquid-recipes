@@ -1,0 +1,16 @@
+{%- comment -%} Load the Yotpo widget only when the review slot comes near the viewport. {%- endcomment -%}
+<script>
+  const reviewSlot = document.querySelector('.yotpo-reviews-slot');
+  if (reviewSlot) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        const script = document.createElement('script');
+        script.src = 'https://staticw2.yotpo.com/{{ settings.yotpo_app_key }}/widget.js';
+        script.async = true;
+        document.head.appendChild(script);
+        io.disconnect();
+      }
+    }, { rootMargin: '300px' });
+    io.observe(reviewSlot);
+  }
+</script>

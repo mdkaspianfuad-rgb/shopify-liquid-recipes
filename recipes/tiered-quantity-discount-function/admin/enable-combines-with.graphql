@@ -1,0 +1,15 @@
+# Run in the GraphiQL app or the Admin API. Replace REPLACE_ID with your automatic discount ID.
+mutation {
+  discountAutomaticAppUpdate(
+    automaticAppDiscount: {
+      combinesWith: {
+        productDiscounts: true
+        orderDiscounts: true
+        shippingDiscounts: true
+      }
+    }
+    id: "gid://shopify/DiscountAutomaticApp/REPLACE_ID"
+  ) {
+    userErrors { field message }
+  }
+}

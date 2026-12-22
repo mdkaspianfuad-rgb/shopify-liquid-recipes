@@ -1,0 +1,14 @@
+query CartPaymentMethodsTransformRunInput {
+  cart {
+    lines {
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          product { hasAnyTag(tags: ["fragile"]) }
+        }
+      }
+    }
+    deliveryGroups { deliveryAddress { countryCode } }
+  }
+  paymentMethods { id name }
+}

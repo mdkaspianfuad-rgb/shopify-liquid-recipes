@@ -1,0 +1,121 @@
+<style>
+  .filtered-grid { padding: 40px 20px; max-width: 1200px; margin: 0 auto; }
+  .filtered-grid__heading { text-align: center; font-size: 28px; margin-bottom: 24px; }
+  .filtered-grid__filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .filtered-grid__btn { padding: 8px 20px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 14px; border-radius: 20px; transition: all 0.2s; }
+  .filtered-grid__btn--active, .filtered-grid__btn:hover { background: #111; color: #fff; border-color: #111; }
+  .filtered-grid__products { display: grid; grid-template-columns: repeat({{ section.settings.columns }}, 1fr); gap: 24px; }
+  .filtered-grid__product { text-decoration: none; color: inherit; }
+  .filtered-grid__img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+  .filtered-grid__title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .filtered-grid__price { font-size: 14px; color: #666; }
+  .filtered-grid__product[data-hidden="true"] { display: none; }
+  @media (max-width: 768px) {
+    .filtered-grid__products { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+
+<section class="filtered-grid" id="filtered-grid-{{ section.id }}">
+  {% if section.settings.heading != blank %}
+    <h2 class="filtered-grid__heading">{{ section.settings.heading }}</h2>
+  {% endif %}
+
+  {% assign collection = collections[section.settings.collection] %}
+
+  {% if collection != blank %}
+    {% assign all_tags = ',' %}
+    {% for product in collection.products limit: section.settings.limit %}
+      {% for tag in product.tags %}
+        {% assign needle = ',' | append: tag | append: ',' %}
+        {% unless all_tags contains needle %}
+          {% assign all_tags = all_tags | append: tag | append: ',' %}
+        {% endunless %}
+      {% endfor %}
+    {% endfor %}
+    {% assign tag_list = all_tags | remove_first: ',' | split: ',' | sort %}
+
+    <div class="filtered-grid__filters" id="filters-{{ section.id }}">
+      <button class="filtered-grid__btn filtered-grid__btn--active" data-filter="all">All</button>
+      {% for tag in tag_list %}
+        <button class="filtered-grid__btn" data-filter="{{ tag | handleize }}">{{ tag }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="filtered-grid__products" id="products-{{ section.id }}">
+      {% for product in collection.products limit: section.settings.limit %}
+        <a class="filtered-grid__product"
+           href="{{ product.url }}"
+           data-tags="{% for tag in product.tags %}{{ tag | handleize }}{% unless forloop.last %},{% endunless %}{% endfor %}">
+          {% if product.featured_image %}
+            <img class="filtered-grid__img"
+                 src="{{ product.featured_image | image_url: width: 600 }}"
+                 alt="{{ product.title }}"
+                 loading="lazy"
+                 width="300" height="300">
+          {% endif %}
+          <div class="filtered-grid__title">{{ product.title }}</div>
+          <div class="filtered-grid__price">{{ product.price | money }}</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="text-align:center;color:#999;">Select a collection in the theme editor.</p>
+  {% endif %}
+</section>
+
+<script>
+  (function() {
+    var filters = document.getElementById('filters-{{ section.id }}');
+    var products = document.getElementById('products-{{ section.id }}');
+    if (!filters || !products) return;
+
+    filters.addEventListener('click', function(e) {
+      var btn = e.target.closest('.filtered-grid__btn');
+      if (!btn) return;
+      var filter = btn.dataset.filter;
+      filters.querySelectorAll('.filtered-grid__btn').forEach(function(b) {
+        b.classList.remove('filtered-grid__btn--active');
+      });
+      btn.classList.add('filtered-grid__btn--active');
+      products.querySelectorAll('.filtered-grid__product').forEach(function(p) {
+        if (filter === 'all') {
+          p.dataset.hidden = 'false';
+        } else {
+          var tags = p.dataset.tags.split(',');
+          p.dataset.hidden = tags.indexOf(filter) === -1 ? 'true' : 'false';
+        }
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Filtered Collection Grid",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns (desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Max products",
+      "min": 4,
+      "max": 50,
+      "step": 2,
+      "default": 20
+    }
+  ],
+  "presets": [
+    { "name": "Filtered Collection Grid" }
+  ]
+}
+{% endschema %}

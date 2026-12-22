@@ -1,0 +1,78 @@
+<style>
+  .ba-slider { position: relative; max-width: 700px; margin: 0 auto; padding: 40px 20px; }
+  .ba-slider__heading { text-align: center; font-size: 28px; margin-bottom: 24px; }
+  .ba-slider__container { position: relative; overflow: hidden; cursor: ew-resize; user-select: none; line-height: 0; }
+  .ba-slider__before, .ba-slider__after { display: block; width: 100%; }
+  .ba-slider__before { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(0 50% 0 0); }
+  .ba-slider__after { width: 100%; height: auto; }
+  .ba-slider__handle { position: absolute; top: 0; left: 50%; width: 4px; height: 100%; background: #fff; transform: translateX(-50%); z-index: 2; pointer-events: none; box-shadow: 0 0 6px rgba(0,0,0,0.3); }
+  .ba-slider__handle::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 36px; height: 36px; background: #fff; border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .ba-slider__labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: #666; }
+</style>
+
+<section class="ba-slider">
+  {% if section.settings.heading != blank %}
+    <h2 class="ba-slider__heading">{{ section.settings.heading }}</h2>
+  {% endif %}
+
+  {% if section.settings.before_image != blank and section.settings.after_image != blank %}
+    {% assign before_alt = section.settings.before_label | default: 'Before' %}
+    {% assign after_alt = section.settings.after_label | default: 'After' %}
+    {% assign before_id = 'ba-before-' | append: section.id %}
+    <div class="ba-slider__container" id="ba-container-{{ section.id }}">
+      {{ section.settings.before_image | image_url: width: 1400 | image_tag: class: 'ba-slider__before', id: before_id, alt: before_alt, loading: 'lazy' }}
+      {{ section.settings.after_image | image_url: width: 1400 | image_tag: class: 'ba-slider__after', alt: after_alt, loading: 'lazy' }}
+      <div class="ba-slider__handle" id="ba-handle-{{ section.id }}"></div>
+    </div>
+    <div class="ba-slider__labels">
+      <span>{{ section.settings.before_label | default: "Before" }}</span>
+      <span>{{ section.settings.after_label | default: "After" }}</span>
+    </div>
+  {% else %}
+    <p style="text-align:center;color:#999;">Upload a Before and After image in the theme editor.</p>
+  {% endif %}
+</section>
+
+<script>
+  (function() {
+    var container = document.getElementById('ba-container-{{ section.id }}');
+    if (!container) return;
+    var before = document.getElementById('ba-before-{{ section.id }}');
+    var handle = document.getElementById('ba-handle-{{ section.id }}');
+    var dragging = false;
+
+    function setPosition(x) {
+      var rect = container.getBoundingClientRect();
+      var pct = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
+      var clipRight = ((1 - pct) * 100).toFixed(2) + '%';
+      before.style.clipPath = 'inset(0 ' + clipRight + ' 0 0)';
+      handle.style.left = (pct * 100).toFixed(2) + '%';
+    }
+
+    container.addEventListener('mousedown', function() { dragging = true; });
+    document.addEventListener('mouseup', function() { dragging = false; });
+    container.addEventListener('mousemove', function(e) { if (dragging) setPosition(e.clientX); });
+    container.addEventListener('click', function(e) { setPosition(e.clientX); });
+    container.addEventListener('touchstart', function() { dragging = true; }, { passive: true });
+    document.addEventListener('touchend', function() { dragging = false; });
+    container.addEventListener('touchmove', function(e) {
+      if (dragging) setPosition(e.touches[0].clientX);
+    }, { passive: true });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Before/After Slider",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "See the Difference" },
+    { "type": "image_picker", "id": "before_image", "label": "Before image" },
+    { "type": "image_picker", "id": "after_image", "label": "After image" },
+    { "type": "text", "id": "before_label", "label": "Before label", "default": "Before" },
+    { "type": "text", "id": "after_label", "label": "After label", "default": "After" }
+  ],
+  "presets": [
+    { "name": "Before/After Slider" }
+  ]
+}
+{% endschema %}

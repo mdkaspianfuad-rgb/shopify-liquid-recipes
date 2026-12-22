@@ -1,0 +1,13 @@
+{%- comment -%} Keep the tier numbers in sync with TIERS in run.ts. {%- endcomment -%}
+{%- assign total_qty = cart.item_count -%}
+{%- assign next_tier = 0 -%}
+{%- if total_qty < 3 -%}
+  {%- assign next_tier = 3 -%}
+{%- elsif total_qty < 5 -%}
+  {%- assign next_tier = 5 -%}
+{%- elsif total_qty < 7 -%}
+  {%- assign next_tier = 7 -%}
+{%- endif -%}
+{%- if next_tier > 0 -%}
+  <p>Add {{ next_tier | minus: total_qty }} more to unlock the next kit discount</p>
+{%- endif -%}

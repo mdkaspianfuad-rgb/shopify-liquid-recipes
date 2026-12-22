@@ -1,0 +1,21 @@
+query RunInput {
+  cart {
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+      }
+      merchandise {
+        ... on ProductVariant {
+          id
+          product {
+            inAnyCollection(ids: ["gid://shopify/Collection/123456789"])
+          }
+        }
+      }
+    }
+  }
+}

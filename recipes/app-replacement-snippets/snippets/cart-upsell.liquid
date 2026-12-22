@@ -1,0 +1,17 @@
+{% comment %} Tag a product with upsell:other-handle to suggest other-handle when it is in the cart. {% endcomment %}
+{%- assign upsell = nil -%}
+{%- for item in cart.items -%}
+  {%- for tag in item.product.tags -%}
+    {%- if tag contains 'upsell:' -%}
+      {%- assign handle = tag | remove: 'upsell:' -%}
+      {%- assign in_cart = false -%}
+      {%- for ci in cart.items -%}
+        {%- if ci.product.handle == handle -%}{%- assign in_cart = true -%}{%- endif -%}
+      {%- endfor -%}
+      {%- unless in_cart -%}{%- assign upsell = all_products[handle] -%}{%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- if upsell and upsell.available -%}
+  <div class="cart-upsell">Frequently bought together: {{ upsell.title }} {{ upsell.price | money }}</div>
+{%- endif -%}

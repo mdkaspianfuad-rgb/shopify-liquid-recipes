@@ -1,0 +1,15 @@
+{%- comment -%} Accessible color swatch picker. Reads the native swatch data first. {%- endcomment -%}
+{%- assign color_opt = product.options_with_values | where: 'name', 'Color' | first -%}
+{%- if color_opt -%}
+<fieldset class="swatch-group">
+  <legend>Color: {{ color_opt.selected_value }}</legend>
+  {%- for value in color_opt.values -%}
+    <label class="swatch{% unless value.available %} swatch--soldout{% endunless %}">
+      <input type="radio" class="swatch__input" name="{{ color_opt.name }}-{{ color_opt.position }}"
+             value="{{ value | escape }}"{% if value.selected %} checked{% endif %}{% unless value.available %} aria-disabled="true"{% endunless %}>
+      <span class="swatch__chip" style="background:{% if value.swatch.color %}{{ value.swatch.color }}{% elsif value.swatch.image %}url({{ value.swatch.image | image_url: width: 48 }}) center/cover{% else %}#ccc{% endif %};"></span>
+      <span class="visually-hidden">{{ value | escape }}{% unless value.available %} (sold out){% endunless %}</span>
+    </label>
+  {%- endfor -%}
+</fieldset>
+{%- endif -%}
